@@ -1,0 +1,94 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MP STORE | فروشگاه هوشمند</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1020;color:white;font-family:Tahoma,Arial,sans-serif}
+header{background:#151d30;padding:18px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
+.logo{font-size:24px;font-weight:bold;color:#39d6bd}
+.cart{background:#26364b;border:0;color:white;padding:10px 15px;border-radius:12px}
+main{max-width:950px;margin:auto;padding:20px}
+.hero{background:linear-gradient(120deg,#153b4a,#252b50);padding:28px 20px;border-radius:20px;margin:12px 0 22px}
+.hero h1{font-size:25px;margin:0 0 12px}
+.hero p{color:#d0d8e5;line-height:2}
+input{width:100%;padding:15px;border-radius:12px;border:1px solid #35445c;background:#151d30;color:white;font-size:15px;margin-bottom:15px}
+.categories{display:flex;gap:8px;overflow:auto;padding-bottom:15px}
+.chip{white-space:nowrap;border:1px solid #35445c;background:#151d30;color:white;padding:10px 15px;border-radius:25px}
+.chip.active{background:#39d6bd;color:#08151b}
+h2{font-size:20px}
+.products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.card{background:#151d30;border-radius:16px;padding:15px;text-align:center}
+.emoji{font-size:42px;margin:10px}
+.card h3{font-size:15px}
+.price{color:#39d6bd;font-weight:bold;font-size:14px}
+button{cursor:pointer}
+.add{background:#39d6bd;color:#08151b;border:0;border-radius:10px;padding:11px;width:100%;font-weight:bold;margin-top:10px}
+footer{text-align:center;color:#9aa8bb;padding:30px;font-size:13px}
+#cartBox{background:#151d30;padding:15px;border-radius:15px;margin-top:20px}
+@media(min-width:650px){.products{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">MP STORE</div>
+<button class="cart" onclick="showCart()">🛒 سبد خرید <span id="count">0</span></button>
+</header>
+<main>
+<section class="hero">
+<h1>هر چیزی که می‌خوای، یک‌جا!</h1>
+<p>خرید آسان از فروشگاه‌های معتبر</p>
+<strong>به بازار هوشمند MP STORE خوش آمدید 💚</strong>
+</section>
+<input id="search" placeholder="🔍 جست‌وجوی محصولات..." oninput="render()">
+<div class="categories" id="categories"></div>
+<h2>محصولات پیشنهادی</h2>
+<div class="products" id="products"></div>
+<div id="cartBox" hidden>
+<h2>سبد خرید شما</h2>
+<div id="cartItems"></div>
+<p id="total"></p>
+<button class="add" onclick="alert('درگاه پرداخت هنوز فعال نشده است')">ادامه خرید</button>
+</div>
+</main>
+<footer>MP STORE © 2026 | بازار نوین خرید ایرانیان</footer>
+<script>
+const data=[
+{name:"هدفون بلوتوثی",price:1250000,cat:"دیجیتال",emoji:"🎧"},
+{name:"ساعت هوشمند",price:2400000,cat:"دیجیتال",emoji:"⌚"},
+{name:"کفش اسپرت",price:1890000,cat:"پوشاک",emoji:"👟"},
+{name:"کیف روزمره",price:950000,cat:"پوشاک",emoji:"👜"},
+{name:"لوازم خانه",price:750000,cat:"خانه",emoji:"🏠"},
+{name:"لوازم خودرو",price:850000,cat:"خودرو",emoji:"🚗"}
+];
+let category="همه",cart=[];
+const money=n=>n.toLocaleString("fa-IR")+" تومان";
+function render(){
+let q=document.getElementById("search").value.trim();
+document.getElementById("categories").innerHTML=
+["همه","دیجیتال","پوشاک","خانه","خودرو"].map(c=>
+`<button class="chip ${category===c?'active':''}" onclick="category='${c}';render()">${c}</button>`).join("");
+let items=data.filter(p=>(category==="همه"||p.cat===category)&&p.name.includes(q));
+document.getElementById("products").innerHTML=items.map(p=>
+`<div class="card"><div class="emoji">${p.emoji}</div>
+<h3>${p.name}</h3><div class="price">${money(p.price)}</div>
+<button class="add" onclick="add('${p.name}')">افزودن به سبد</button></div>`).join("");
+}
+function add(name){
+cart.push(data.find(p=>p.name===name));
+document.getElementById("count").textContent=cart.length;
+}
+function showCart(){
+let box=document.getElementById("cartBox");
+box.hidden=!box.hidden;
+document.getElementById("cartItems").innerHTML=cart.length?
+cart.map(p=>`<p>${p.emoji} ${p.name} - ${money(p.price)}</p>`).join(""):"سبد خرید خالی است.";
+document.getElementById("total").textContent="جمع کل: "+money(cart.reduce((s,p)=>s+p.price,0));
+}
+render();
+</script>
+</body>
+</html>
